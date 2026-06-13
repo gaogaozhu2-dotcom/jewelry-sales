@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>供应商发货 - 货物入库系统</title>
+    <link rel="stylesheet" href="inventory.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 导航栏 -->
+        <nav class="nav-bar">
+            <div class="nav-brand">📦 货物入库系统</div>
+            <div class="nav-links">
+                <a href="supplier.html" class="active">供应商发货</a>
+                <a href="receiver.html">仓库入库</a>
+            </div>
+        </nav>
+
+        <div class="main-content">
+            <!-- 左侧：发货表单 -->
+            <div class="card form-card">
+                <h2>🚚 填写发货信息</h2>
+                <form id="shippingForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="supplierName">供应商名称 *</label>
+                            <input type="text" id="supplierName" required placeholder="请输入供应商名称">
+                        </div>
+                        <div class="form-group">
+                            <label for="supplierContact">供应商联系方式</label>
+                            <input type="text" id="supplierContact" placeholder="电话/邮箱">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="trackingNo">物流单号</label>
+                            <input type="text" id="trackingNo" placeholder="快递/物流单号">
+                        </div>
+                        <div class="form-group">
+                            <label for="carrier">承运商</label>
+                            <select id="carrier">
+                                <option value="">请选择</option>
+                                <option value="顺丰">顺丰速运</option>
+                                <option value="京东">京东物流</option>
+                                <option value="德邦">德邦物流</option>
+                                <option value="中通">中通快递</option>
+                                <option value="圆通">圆通速递</option>
+                                <option value="韵达">韵达快递</option>
+                                <option value="申通">申通快递</option>
+                                <option value="其他">其他</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="divider"></div>
+
+                    <h3>📦 货物信息</h3>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="productName">货物名称 *</label>
+                            <input type="text" id="productName" required placeholder="如：电子元器件A型">
+                        </div>
+                        <div class="form-group">
+                            <label for="productCode">货物编码/SKU</label>
+                            <input type="text" id="productCode" placeholder="如：SKU-2024-001">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="quantity">数量 *</label>
+                            <input type="number" id="quantity" required min="1" placeholder="请输入数量">
+                        </div>
+                        <div class="form-group">
+                            <label for="unit">单位</label>
+                            <select id="unit">
+                                <option value="件">件</option>
+                                <option value="箱">箱</option>
+                                <option value="个">个</option>
+                                <option value="套">套</option>
+                                <option value="公斤">公斤</option>
+                                <option value="吨">吨</option>
+                                <option value="米">米</option>
+                                <option value="其他">其他</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="batchNo">批次号</label>
+                            <input type="text" id="batchNo" placeholder="生产批次号">
+                        </div>
+                        <div class="form-group">
+                            <label for="productionDate">生产日期</label>
+                            <input type="date" id="productionDate">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="remark">备注说明</label>
+                        <textarea id="remark" rows="2" placeholder="特殊说明，如：易碎品、冷藏保存等"></textarea>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            📦 生成发货二维码
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="fillDemoData()">
+                            填充示例数据
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- 右侧：二维码展示 -->
+            <div class="card qr-card">
+                <h2>📱 发货二维码</h2>
+                <p class="card-desc">请将此二维码打印并贴在货物外包装上</p>
+                
+                <div class="qr-display" id="qrDisplay">
+                    <div class="qr-placeholder">
+                        <div class="qr-icon">📦</div>
+                        <p>填写左侧表单后生成二维码</p>
+                    </div>
+                </div>
+
+                <div class="qr-actions" id="qrActions" style="display: none;">
+                    <button class="btn btn-primary" onclick="printQR()">
+                        🖨️ 打印二维码
+                    </button>
+                    <button class="btn btn-secondary" onclick="downloadQR()">
+                        💾 下载图片
+                    </button>
+                    <button class="btn btn-success" onclick="saveShipment()">
+                        ✅ 确认发货
+                    </button>
+                </div>
+
+                <div class="shipment-info" id="shipmentInfo" style="display: none;">
+                    <h4>📋 发货信息预览</h4>
+                    <div class="info-list" id="infoList"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 历史发货记录 -->
+        <div class="card history-card">
+            <div class="card-header-flex">
+                <h2>📜 发货历史记录</h2>
+                <button class="btn btn-sm btn-secondary" onclick="clearHistory()">清空记录</button>
+            </div>
+            <div class="shipment-list" id="shipmentList">
+                <div class="empty-state">
+                    <div class="empty-icon">📭</div>
+                    <p>暂无发货记录</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 打印专用区域 -->
+    <div id="printArea" class="print-only">
+        <div class="print-content">
+            <div class="print-qr" id="printQR"></div>
+            <div class="print-info">
+                <p class="print-title" id="printTitle"></p>
+                <p class="print-code" id="printCode"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- QRCode.js 库 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="inventory.js"></script>
+    <script>
+        // 供应商页面专用逻辑
+        document.addEventListener('DOMContentLoaded', () => {
+            initSupplierPage();
+        });
+    </script>
+</body>
+</html>

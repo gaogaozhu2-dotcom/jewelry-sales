@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💎 智能珠宝销售顾问系统</title>
+    <link rel="stylesheet" href="jewelry-sales.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- 顶部导航 -->
+        <header class="header">
+            <div class="logo">
+                <span class="logo-icon">💎</span>
+                <div class="logo-text">
+                    <h1>智能珠宝销售顾问</h1>
+                    <p>AI Powered Jewelry Consultant</p>
+                </div>
+            </div>
+            <div class="header-stats">
+                <div class="stat-item">
+                    <span class="stat-value" id="productCount">500</span>
+                    <span class="stat-label">款产品</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value" id="sessionCount">0</span>
+                    <span class="stat-label">服务客户</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <!-- 左侧：客户信息录入 -->
+            <aside class="sidebar">
+                <div class="panel customer-panel">
+                    <div class="panel-header">
+                        <h2>👤 客户信息</h2>
+                        <button class="btn-icon" onclick="fillDemoCustomer()" title="填充示例">📝</button>
+                    </div>
+                    
+                    <form id="customerForm" class="customer-form">
+                        <!-- 基本信息 -->
+                        <div class="form-section">
+                            <h3>基本信息</h3>
+                            <div class="form-group">
+                                <label>客户姓名</label>
+                                <input type="text" id="customerName" placeholder="请输入客户姓名">
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>年龄</label>
+                                    <input type="number" id="customerAge" placeholder="25" min="18" max="80">
+                                </div>
+                                <div class="form-group">
+                                    <label>性别</label>
+                                    <select id="customerGender">
+                                        <option value="">请选择</option>
+                                        <option value="female">女士</option>
+                                        <option value="male">男士</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>职业</label>
+                                <select id="customerOccupation">
+                                    <option value="">请选择</option>
+                                    <option value="企业高管">企业高管</option>
+                                    <option value="企业主">企业主/老板</option>
+                                    <option value="专业人士">专业人士（医生/律师/会计等）</option>
+                                    <option value="白领">公司白领</option>
+                                    <option value="公务员">公务员/事业单位</option>
+                                    <option value="教师">教师</option>
+                                    <option value="自由职业">自由职业</option>
+                                    <option value="学生">学生</option>
+                                    <option value="退休">退休人士</option>
+                                    <option value="其他">其他</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- 购买需求 -->
+                        <div class="form-section">
+                            <h3>💝 购买需求</h3>
+                            <div class="form-group">
+                                <label>购买目的</label>
+                                <select id="purchasePurpose">
+                                    <option value="">请选择</option>
+                                    <option value="proposal">💍 求婚订婚</option>
+                                    <option value="wedding">💒 结婚庆典</option>
+                                    <option value="anniversary">🎊 周年纪念</option>
+                                    <option value="birthday">🎂 生日礼物</option>
+                                    <option value="selfReward">✨ 自我奖励</option>
+                                    <option value="investment">📈 投资收藏</option>
+                                    <option value="daily">👗 日常佩戴</option>
+                                    <option value="gift">🎁 馈赠礼品</option>
+                                    <option value="business">💼 商务场合</option>
+                                </select>
+                            </div>
+                            <div class="form-group" id="giftRecipientSection" style="display:none;">
+                                <label>收礼人关系</label>
+                                <select id="giftRelationship">
+                                    <option value="">请选择</option>
+                                    <option value="配偶">配偶/伴侣</option>
+                                    <option value="恋人">恋人</option>
+                                    <option value="母亲">母亲</option>
+                                    <option value="女儿">女儿</option>
+                                    <option value="姐妹">姐妹</option>
+                                    <option value="朋友">朋友</option>
+                                    <option value="客户">重要客户</option>
+                                    <option value="长辈">其他长辈</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>预算范围</label>
+                                <select id="budgetRange">
+                                    <option value="">请选择</option>
+                                    <option value="5000以下">5,000元以下</option>
+                                    <option value="5000-20000">5,000 - 20,000元</option>
+                                    <option value="20000-50000">20,000 - 50,000元</option>
+                                    <option value="50000-100000">50,000 - 100,000元</option>
+                                    <option value="100000以上">100,000元以上</option>
+                                    <option value="未确定">预算未确定，看款式</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>预计购买时间</label>
+                                <select id="purchaseTimeline">
+                                    <option value="">请选择</option>
+                                    <option value="immediately">今天就买</option>
+                                    <option value="week">一周内</option>
+                                    <option value="month">一个月内</option>
+                                    <option value="quarter">三个月内</option>
+                                    <option value="undecided">未定，先了解</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- 偏好选择 -->
+                        <div class="form-section">
+                            <h3>✨ 风格偏好（可多选）</h3>
+                            <div class="preference-tags" id="stylePreferences">
+                                <span class="tag" data-value="经典">经典优雅</span>
+                                <span class="tag" data-value="简约">现代简约</span>
+                                <span class="tag" data-value="奢华">奢华大气</span>
+                                <span class="tag" data-value="浪漫">浪漫甜美</span>
+                                <span class="tag" data-value="艺术">艺术创意</span>
+                                <span class="tag" data-value="自然">自然清新</span>
+                            </div>
+                        </div>
+
+                        <!-- 产品类型 -->
+                        <div class="form-section">
+                            <h3>📿 产品类型</h3>
+                            <div class="category-grid" id="categorySelection">
+                                <div class="category-card" data-category="ring">
+                                    <span class="category-icon">💍</span>
+                                    <span class="category-name">戒指</span>
+                                </div>
+                                <div class="category-card" data-category="necklace">
+                                    <span class="category-icon">📿</span>
+                                    <span class="category-name">项链</span>
+                                </div>
+                                <div class="category-card" data-category="earring">
+                                    <span class="category-icon">💎</span>
+                                    <span class="category-name">耳环</span>
+                                </div>
+                                <div class="category-card" data-category="bracelet">
+                                    <span class="category-icon">✨</span>
+                                    <span class="category-name">手镯/手链</span>
+                                </div>
+                                <div class="category-card" data-category="brooch">
+                                    <span class="category-icon">🌸</span>
+                                    <span class="category-name">胸针</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 特殊需求 -->
+                        <div class="form-section">
+                            <h3>📝 特殊需求</h3>
+                            <div class="form-group">
+                                <textarea id="specialNeeds" rows="3" placeholder="如：需要刻字、定制款式、特定宝石偏好等"></textarea>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-block">
+                            <span>🎯 开始智能推荐</span>
+                        </button>
+                    </form>
+                </div>
+            </aside>
+
+            <!-- 右侧：推荐结果 -->
+            <section class="content-area">
+                <!-- 欢迎页面 -->
+                <div id="welcomeScreen" class="welcome-screen">
+                    <div class="welcome-content">
+                        <div class="welcome-icon">💎</div>
+                        <h2>欢迎使用智能珠宝销售顾问</h2>
+                        <p>我已掌握500款精品珠宝的详细资料</p>
+                        <div class="welcome-features">
+                            <div class="feature-item">
+                                <span class="feature-icon">👤</span>
+                                <span>分析客户画像</span>
+                            </div>
+                            <div class="feature-item">
+                                <span class="feature-icon">🎯</span>
+                                <span>精准需求匹配</span>
+                            </div>
+                            <div class="feature-item">
+                                <span class="feature-icon">💍</span>
+                                <span>智能产品推荐</span>
+                            </div>
+                            <div class="feature-item">
+                                <span class="feature-icon">🗣️</span>
+                                <span>专业销售话术</span>
+                            </div>
+                        </div>
+                        <p class="welcome-hint">请在左侧填写客户信息，我将为您生成专属推荐方案</p>
+                    </div>
+                </div>
+
+                <!-- 分析中 -->
+                <div id="analyzingScreen" class="analyzing-screen" style="display:none;">
+                    <div class="analyzing-content">
+                        <div class="analyzing-animation">
+                            <span class="gem">💎</span>
+                            <span class="sparkle">✨</span>
+                            <span class="sparkle">✨</span>
+                        </div>
+                        <h3>AI正在分析客户需求...</h3>
+                        <div class="analysis-steps">
+                            <div class="step" id="step1">
+                                <span class="step-icon">📊</span>
+                                <span class="step-text">分析客户画像</span>
+                            </div>
+                            <div class="step" id="step2">
+                                <span class="step-icon">🎯</span>
+                                <span class="step-text">匹配需求场景</span>
+                            </div>
+                            <div class="step" id="step3">
+                                <span class="step-icon">💍</span>
+                                <span class="step-text">筛选合适产品</span>
+                            </div>
+                            <div class="step" id="step4">
+                                <span class="step-icon">✨</span>
+                                <span class="step-text">生成推荐话术</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 推荐结果 -->
+                <div id="recommendationResult" class="recommendation-result" style="display:none;">
+                    <!-- 客户分析卡片 -->
+                    <div class="analysis-card">
+                        <div class="card-header">
+                            <h3>📊 客户画像分析</h3>
+                            <span class="analysis-time">分析时间：<span id="analysisTime"></span></span>
+                        </div>
+                        <div class="analysis-content" id="customerAnalysisContent">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+
+                    <!-- 推荐产品 -->
+                    <div class="recommendations-section">
+                        <h3 class="section-title">
+                            <span>💎</span>
+                            为您精选的三款推荐
+                        </h3>
+                        <div class="products-grid" id="recommendedProducts">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+
+                    <!-- 销售策略 -->
+                    <div class="strategy-card">
+                        <div class="card-header">
+                            <h3>🎯 销售策略建议</h3>
+                        </div>
+                        <div class="strategy-content" id="salesStrategyContent">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+
+                    <!-- 操作按钮 -->
+                    <div class="action-buttons">
+                        <button class="btn btn-secondary" onclick="resetRecommendation()">
+                            <span>🔄 重新分析</span>
+                        </button>
+                        <button class="btn btn-primary" onclick="exportReport()">
+                            <span>📄 导出报告</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- 产品详情弹窗 -->
+    <div id="productModal" class="modal">
+        <div class="modal-content product-modal">
+            <div class="modal-header">
+                <h3 id="modalProductName">产品详情</h3>
+                <button class="close-btn" onclick="closeProductModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="modalProductContent">
+                <!-- 动态生成 -->
+            </div>
+        </div>
+    </div>
+
+    <script src="jewelry-data.js"></script>
+    <script src="jewelry-sales-consultant.js"></script>
+    <script src="jewelry-sales-ui.js"></script>
+</body>
+</html>

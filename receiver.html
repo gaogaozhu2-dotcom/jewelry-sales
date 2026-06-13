@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>仓库入库 - 货物入库系统</title>
+    <link rel="stylesheet" href="inventory.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 导航栏 -->
+        <nav class="nav-bar">
+            <div class="nav-brand">📦 货物入库系统</div>
+            <div class="nav-links">
+                <a href="supplier.html">供应商发货</a>
+                <a href="receiver.html" class="active">仓库入库</a>
+            </div>
+        </nav>
+
+        <div class="main-content scanner-layout">
+            <!-- 左侧：扫码区域 -->
+            <div class="card scanner-card">
+                <h2>📷 扫码入库</h2>
+                
+                <div class="scanner-container">
+                    <div id="reader"></div>
+                    <div class="scanner-overlay" id="scannerOverlay">
+                        <div class="scanner-frame">
+                            <div class="corner corner-tl"></div>
+                            <div class="corner corner-tr"></div>
+                            <div class="corner corner-bl"></div>
+                            <div class="corner corner-br"></div>
+                            <div class="scanner-line"></div>
+                        </div>
+                        <p class="scanner-hint">将二维码放入框内扫描</p>
+                    </div>
+                </div>
+
+                <div class="scanner-controls">
+                    <button class="btn btn-primary" id="startBtn" onclick="startScanner()">
+                        ▶️ 开始扫描
+                    </button>
+                    <button class="btn btn-secondary" id="stopBtn" onclick="stopScanner()" style="display: none;">
+                        ⏹️ 停止扫描
+                    </button>
+                    <button class="btn btn-success" onclick="toggleTorch()" id="torchBtn" style="display: none;">
+                        💡 手电筒
+                    </button>
+                </div>
+
+                <div class="manual-input">
+                    <p class="or-divider">或</p>
+                    <div class="form-group">
+                        <label>手动输入/粘贴二维码数据</label>
+                        <div class="input-group">
+                            <input type="text" id="manualCode" placeholder="粘贴二维码内容...">
+                            <button class="btn btn-primary" onclick="parseManualCode()">解析</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 扫码结果提示 -->
+                <div class="scan-result" id="scanResult" style="display: none;">
+                    <div class="result-status success" id="resultStatus">
+                        ✅ 识别成功
+                    </div>
+                    <div class="result-content" id="resultContent"></div>
+                </div>
+            </div>
+
+            <!-- 右侧：入库表单 -->
+            <div class="card entry-form-card">
+                <h2>📝 入库登记</h2>
+                <form id="entryForm">
+                    <div class="form-section">
+                        <h4>📦 货物信息（扫码自动填充）</h4>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="entryProductName">货物名称 *</label>
+                                <input type="text" id="entryProductName" required placeholder="扫描获取">
+                            </div>
+                            <div class="form-group">
+                                <label for="entryProductCode">货物编码</label>
+                                <input type="text" id="entryProductCode" placeholder="扫描获取">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="entryQuantity">数量 *</label>
+                                <input type="number" id="entryQuantity" required min="1" placeholder="扫描获取">
+                            </div>
+                            <div class="form-group">
+                                <label for="entryUnit">单位</label>
+                                <input type="text" id="entryUnit" placeholder="扫描获取">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="entryBatchNo">批次号</label>
+                                <input type="text" id="entryBatchNo" placeholder="扫描获取">
+                            </div>
+                            <div class="form-group">
+                                <label for="entryProductionDate">生产日期</label>
+                                <input type="text" id="entryProductionDate" placeholder="扫描获取">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h4>🚚 供应商信息</h4>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="entrySupplierName">供应商</label>
+                                <input type="text" id="entrySupplierName" placeholder="扫描获取">
+                            </div>
+                            <div class="form-group">
+                                <label for="entrySupplierContact">联系方式</label>
+                                <input type="text" id="entrySupplierContact" placeholder="扫描获取">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="entryTrackingNo">物流单号</label>
+                                <input type="text" id="entryTrackingNo" placeholder="扫描获取">
+                            </div>
+                            <div class="form-group">
+                                <label for="entryCarrier">承运商</label>
+                                <input type="text" id="entryCarrier" placeholder="扫描获取">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h4>🏭 入库信息</h4>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="warehouse">入库仓库 *</label>
+                                <select id="warehouse" required>
+                                    <option value="">请选择</option>
+                                    <option value="主仓库">主仓库</option>
+                                    <option value="分仓A">分仓A</option>
+                                    <option value="分仓B">分仓B</option>
+                                    <option value="冷链仓库">冷链仓库</option>
+                                    <option value="危险品仓库">危险品仓库</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="storageLocation">存放位置</label>
+                                <input type="text" id="storageLocation" placeholder="如：A区-01-02">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="entryDate">入库日期 *</label>
+                                <input type="date" id="entryDate" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="inspector">验收人 *</label>
+                                <input type="text" id="inspector" required placeholder="验收人姓名">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>验收状态</label>
+                            <div class="radio-group">
+                                <label class="radio-label">
+                                    <input type="radio" name="inspectStatus" value="合格" checked>
+                                    <span>✅ 合格</span>
+                                </label>
+                                <label class="radio-label">
+                                    <input type="radio" name="inspectStatus" value="不合格">
+                                    <span>❌ 不合格</span>
+                                </label>
+                                <label class="radio-label">
+                                    <input type="radio" name="inspectStatus" value="待检">
+                                    <span>⏳ 待检</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="entryRemark">入库备注</label>
+                            <textarea id="entryRemark" rows="2" placeholder="货物状况、异常情况等"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            ✅ 确认入库
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="resetForm()">
+                            🔄 重置表单
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- 入库历史记录 -->
+        <div class="card history-card">
+            <div class="card-header-flex">
+                <h2>📜 入库历史记录</h2>
+                <div class="filter-group">
+                    <input type="text" id="searchInput" placeholder="搜索货物/供应商..." onkeyup="filterEntries()">
+                    <button class="btn btn-sm btn-secondary" onclick="clearEntryHistory()">清空记录</button>
+                </div>
+            </div>
+            <div class="entry-list" id="entryList">
+                <div class="empty-state">
+                    <div class="empty-icon">📭</div>
+                    <p>暂无入库记录</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 扫码成功提示音 -->
+    <audio id="beepSound" preload="auto">
+        <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBTGH0fPTgjMGHm7A7+OZURE" type="audio/wav">
+    </audio>
+
+    <!-- Html5Qrcode 库 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+    <script src="inventory.js"></script>
+    <script>
+        // 仓库页面专用逻辑
+        document.addEventListener('DOMContentLoaded', () => {
+            initReceiverPage();
+        });
+    </script>
+</body>
+</html>

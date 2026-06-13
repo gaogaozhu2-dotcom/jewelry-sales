@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI客户智能评估系统 - Deepseek Powered</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <header class="header">
+            <h1>🎯 AI客户智能评估系统</h1>
+            <p>基于Deepseek大模型 + 内部知识库，精准识别高价值客户</p>
+        </header>
+
+        <!-- API配置提示 -->
+        <div class="api-status" id="apiStatus">
+            <span class="api-dot"></span>
+            <span id="apiStatusText">正在检查API连接...</span>
+        </div>
+
+        <!-- 主内容区 -->
+        <main class="main">
+            <!-- 左侧：添加客户表单 -->
+            <section class="form-section">
+                <!-- Excel批量导入 -->
+                <div class="card excel-import-card">
+                    <h2>📊 Excel批量导入</h2>
+                    <div class="upload-area" id="uploadArea">
+                        <input type="file" id="excelFile" accept=".xlsx,.xls,.csv" hidden>
+                        <div class="upload-content">
+                            <div class="upload-icon">📁</div>
+                            <p class="upload-text">点击或拖拽Excel文件到此处</p>
+                            <p class="upload-hint">支持 .xlsx, .xls, .csv 格式</p>
+                            <button type="button" class="btn btn-secondary" onclick="document.getElementById('excelFile').click()">
+                                选择文件
+                            </button>
+                        </div>
+                    </div>
+                    <div class="template-download">
+                        <a href="javascript:void(0)" onclick="downloadTemplate()">📥 下载Excel模板</a>
+                        <span class="template-hint">按模板填写可确保顺利导入</span>
+                    </div>
+                </div>
+
+                <!-- 内部知识库管理 -->
+                <div class="card knowledge-card">
+                    <div class="card-header-flex">
+                        <h2>📚 内部客户资料库</h2>
+                        <button type="button" class="btn btn-sm btn-secondary" onclick="showKnowledgeModal()">
+                            管理资料
+                        </button>
+                    </div>
+                    <p class="card-desc">录入历史成交/未成交客户案例，AI将基于此学习评估标准</p>
+                    <div class="knowledge-stats" id="knowledgeStats">
+                        <span class="knowledge-tag">成交案例: 0</span>
+                        <span class="knowledge-tag">流失案例: 0</span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>➕ 手动添加客户</h2>
+                    <form id="customerForm">
+                        <div class="form-group">
+                            <label for="name">客户姓名 *</label>
+                            <input type="text" id="name" required placeholder="请输入客户姓名">
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="company">公司名称</label>
+                                <input type="text" id="company" placeholder="公司名称">
+                            </div>
+                            <div class="form-group">
+                                <label for="position">职位</label>
+                                <input type="text" id="position" placeholder="客户职位">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="contact">联系方式</label>
+                                <input type="text" id="contact" placeholder="电话/微信/邮箱">
+                            </div>
+                            <div class="form-group">
+                                <label for="source">客户来源</label>
+                                <select id="source">
+                                    <option value="">请选择</option>
+                                    <option value="转介绍">转介绍</option>
+                                    <option value="线上咨询">线上咨询</option>
+                                    <option value="活动获客">活动获客</option>
+                                    <option value="cold call">cold call</option>
+                                    <option value="其他">其他</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="need">需求描述 *</label>
+                            <textarea id="need" rows="3" required placeholder="客户的主要需求、痛点描述..."></textarea>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="budget">预算范围</label>
+                                <select id="budget">
+                                    <option value="">请选择</option>
+                                    <option value="5万以下">5万以下</option>
+                                    <option value="5-20万">5-20万</option>
+                                    <option value="20-50万">20-50万</option>
+                                    <option value="50-100万">50-100万</option>
+                                    <option value="100万以上">100万以上</option>
+                                    <option value="不明确">不明确</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="timeline">预计成交时间</label>
+                                <select id="timeline">
+                                    <option value="">请选择</option>
+                                    <option value="1个月内">1个月内</option>
+                                    <option value="1-3个月">1-3个月</option>
+                                    <option value="3-6个月">3-6个月</option>
+                                    <option value="6个月以上">6个月以上</option>
+                                    <option value="不确定">不确定</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="notes">补充备注</label>
+                            <textarea id="notes" rows="2" placeholder="其他重要信息..."></textarea>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">添加客户</button>
+                            <button type="button" class="btn btn-secondary" onclick="fillDemoData()">填充示例</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- 统计卡片 -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalCount">0</div>
+                        <div class="stat-label">总客户数</div>
+                    </div>
+                    <div class="stat-card high">
+                        <div class="stat-value" id="highCount">0</div>
+                        <div class="stat-label">高优先级</div>
+                    </div>
+                    <div class="stat-card medium">
+                        <div class="stat-value" id="mediumCount">0</div>
+                        <div class="stat-label">中优先级</div>
+                    </div>
+                    <div class="stat-card low">
+                        <div class="stat-value" id="lowCount">0</div>
+                        <div class="stat-label">低优先级</div>
+                    </div>
+                </div>
+
+                <!-- 导入结果弹窗 -->
+                <div id="importResultModal" class="modal">
+                    <div class="modal-content import-result-content">
+                        <div class="modal-header">
+                            <h3>📊 导入结果</h3>
+                            <button class="close-btn" onclick="closeImportModal()">&times;</button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="import-summary" id="importSummary"></div>
+                            <div class="import-list-container">
+                                <h4>导入详情</h4>
+                                <div id="importList" class="import-list"></div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-secondary" onclick="closeImportModal()">关闭</button>
+                            <button class="btn btn-primary" onclick="confirmImport()">确认导入</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 右侧：客户列表 -->
+            <section class="list-section">
+                <div class="card">
+                    <div class="list-header">
+                        <h2>📋 客户列表</h2>
+                        <div class="filter-group">
+                            <select id="filterPriority" onchange="renderList()">
+                                <option value="all">全部优先级</option>
+                                <option value="高">高优先级</option>
+                                <option value="中">中优先级</option>
+                                <option value="低">低优先级</option>
+                            </select>
+                            <select id="sortBy" onchange="renderList()">
+                                <option value="score">按评分排序</option>
+                                <option value="time">按时间排序</option>
+                                <option value="name">按姓名排序</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div id="customerList" class="customer-list">
+                        <div class="empty-state">
+                            <div class="empty-icon">📭</div>
+                            <p>暂无客户数据</p>
+                            <p class="empty-hint">请在左侧添加客户信息</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- AI评分详情弹窗 -->
+    <div id="scoreModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>🤖 Deepseek AI 深度分析</h3>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="scoreContent"></div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal()">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 内部知识库管理弹窗 -->
+    <div id="knowledgeModal" class="modal">
+        <div class="modal-content knowledge-modal-content">
+            <div class="modal-header">
+                <h3>📚 内部客户资料库管理</h3>
+                <button class="close-btn" onclick="closeKnowledgeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="knowledge-intro">
+                    <p>💡 <strong>使用说明：</strong>录入你们公司历史上<strong>成交</strong>和<strong>未成交</strong>的客户案例，AI会学习这些案例的特征，从而更准确地评估新客户。</p>
+                </div>
+                
+                <div class="knowledge-form">
+                    <h4>添加案例</h4>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>案例名称 *</label>
+                            <input type="text" id="caseName" placeholder="如：某科技公司HR总监">
+                        </div>
+                        <div class="form-group">
+                            <label>成交结果 *</label>
+                            <select id="caseResult">
+                                <option value="">请选择</option>
+                                <option value="success">✅ 已成交</option>
+                                <option value="fail">❌ 未成交</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>案例描述 *</label>
+                        <textarea id="caseDesc" rows="3" placeholder="详细描述客户背景、需求、沟通经过、成交/未成交原因..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>关键特征标签</label>
+                        <input type="text" id="caseTags" placeholder="如：转介绍、预算充足、决策快、需求明确（用逗号分隔）">
+                    </div>
+                    <button type="button" class="btn btn-primary" onclick="addKnowledgeCase()">添加案例</button>
+                </div>
+
+                <div class="knowledge-list-section">
+                    <h4>已有案例</h4>
+                    <div id="knowledgeList" class="knowledge-list">
+                        <!-- 动态渲染 -->
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeKnowledgeModal()">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading遮罩 -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <p>Deepseek AI 正在分析中...</p>
+            <p class="loading-hint">基于内部知识库进行深度评估</p>
+        </div>
+    </div>
+
+    <!-- 导入SheetJS解析Excel -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
